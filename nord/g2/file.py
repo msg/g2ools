@@ -382,7 +382,7 @@ class Settings(object):
     for i, group in enumerate(self.groups, 2):
       for j, name in enumerate(group):
         setattr(self, name, Parameter(self.area, i, j, name=name))
-    self.morphs = [ Morph(self.area, morph+1) for morph in range(NMORPHS) ]
+    self.morphs = [ Morph(self.area, morph) for morph in range(NMORPHS) ]
     self.morphmaps = [ [] for variation in range(NVARIATIONS) ]
 
 class Parameters(Section):
@@ -545,7 +545,7 @@ class MorphParameters(Section):
         module = get_patch_area(patch, area).find_module(index)
         morph_map.param     = module.params[param]
         morph_map.variation = variation
-        morph_map.morph     = morphs[morph-1]
+        morph_map.morph     = morphs[morph]
         morph_map.morph.maps[variation].append(morph_map)
         morphmaps[variation].append(morph_map)
 

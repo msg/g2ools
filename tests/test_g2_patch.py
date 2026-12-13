@@ -118,3 +118,25 @@ def test_serialization_and_roundtrip(tmp_path):
         assert len(reloaded.voice.cables) == len(orig_patch.voice.cables)
         assert len(reloaded.fx.cables) == len(orig_patch.fx.cables)
         assert reloaded.description.voices == orig_patch.description.voices
+
+
+def test_morph_group_indices(tmp_path):
+    # This original file ties the six operator Sync switches to KeySync,
+    # and the Vel Boost level to velocity. A round trip alone could mask
+    # complementary off-by-one errors in the reader and writer.
+    original = Pch2File(DX7_PATCH)
+    path = tmp_path / "morphs.pch2"
+    path.write_bytes(original.format_file())
+    for file in (original, Pch2File(str(path))):
+        groups = file.patch.settings.morphs
+        assert [m.dial.index for m in groups] == list(range(8))
+        assert [m.mode.index for m in groups] == list(range(8, 16))
+        assert groups[7].label == "KeySync"
+        assert {m.param.module.name for m in groups[7].maps[0]} == {
+            f"Operator{i}" for i in range(1, 7)
+        }
+        assert all(m.param.type.name == "Sync" for m in groups[7].maps[0])
+        assert [m.param.module.name for m in groups[1].maps[0]] == ["Vel Boost"]
+        assert {m.param.module.name for m in groups[0].maps[0]} == {
+            "LFO AM", "LFO PM", "EG Bias"
+        }
