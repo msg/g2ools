@@ -295,6 +295,7 @@ class ConvFilterBank(Convert):
     bypass = nmmp.Bypass
     if getv(bypass) or bypass.knob or bypass.morph or bypass.ctrl:
       switch = self.add_module('Sw2-1', name='Bypass')
+      switch.params.Sel.labels = ['On', 'Bypass']
       self.connect(mix11a.outputs.Out, switch.inputs.In1)
       self.connect(g2m.inputs.In, switch.inputs.In2)
       setv(switch.params.Sel, getv(bypass))
