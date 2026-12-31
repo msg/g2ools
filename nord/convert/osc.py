@@ -588,7 +588,6 @@ class ConvFormantOsc(Convert):
     if timbreinput:
       self.connect(mix41a.outputs.Out, rndclkb.inputs.Seed)
       self.connect(constswt.outputs.Out, mix41a.inputs.In4)
-      setv(constswt.params.On, 1)
       self.connect(notequant.outputs.Out, mix41a.inputs.In3)
       self.connect(levamp.outputs.Out, notequant.inputs.In)
     else:
@@ -604,6 +603,7 @@ class ConvFormantOsc(Convert):
     setv(eqpeak.params.Gain, 100)
     setv(eqpeak.params.Bandwidth, 2)
     setv(eqpeak.params.Level, 100)
+    setv(constswt.params.On, 1)
     setv(constswt.params.Lev, getv(nmm.params.Timbre))
     self.params[4] = constswt.params.Lev
 
