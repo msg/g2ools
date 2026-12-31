@@ -328,7 +328,23 @@ class ConvExpander(Convert):
     right = self.add_module('LevMult', name='Right')
     # MISSING Gate, Hold, Mon, and Bypass  parameters
 
-    self.connect(g2m.inputs.In1, left.inputs.In)
+    # A left-only detector mutes the right channel when the left goes quiet.
+    lnet, rnet = nmm.inputs.InLeft.net, nmm.inputs.InRight.net
+    act = nmmp.Act
+    if not lnet or not lnet.output:
+      self.connect(g2m.inputs.In1, right.inputs.In)
+    elif (rnet and rnet.output and lnet is not rnet and
+          (not getv(act) or act.knob or act.morph or act.ctrl)):
+      peak = self.add_module('MinMax', name='Stereo peak')
+      for channel, socket in [(left, peak.inputs.A), (right, peak.inputs.B)]:
+        rect = self.add_module('Rect', name='Magnitude')
+        setv(rect.params.Mode, 2)  # full-wave positive
+        setv(rect.params.Active, 1)
+        self.connect(channel.inputs.In, rect.inputs.In)
+        self.connect(rect.outputs.Out, socket)
+      self.connect(peak.outputs.Max, g2m.inputs.In1)
+    else:
+      self.connect(g2m.inputs.In1, left.inputs.In)
     self.connect(g2m.outputs.Out, envfollow.inputs.In)
     self.connect(envfollow.outputs.Out, ratio.inputs.In)
     self.connect(ratio.outputs.Out, left.inputs.Mod)
