@@ -153,7 +153,7 @@ class ConvVocoder(Convert):
 
 class ConvFilterBank(Convert):
   maing2module = 'LevAmp'
-  parammap = [None]*14
+  parammap = [None]*15
   inputmap = ['In']
   outputmap = ['']
 
@@ -292,6 +292,14 @@ class ConvFilterBank(Convert):
     self.connect(mix11a.outputs.Out, mix11a.inputs.In)
 
     self.outputs[0] = mix11a.outputs.Out
+    bypass = nmmp.Bypass
+    if getv(bypass) or bypass.knob or bypass.morph or bypass.ctrl:
+      switch = self.add_module('Sw2-1', name='Bypass')
+      self.connect(mix11a.outputs.Out, switch.inputs.In1)
+      self.connect(g2m.inputs.In, switch.inputs.In2)
+      setv(switch.params.Sel, getv(bypass))
+      self.params[14] = switch.params.Sel
+      self.outputs[0] = switch.outputs.Out
 
 class ConvEqMid(ConvFilter):
   maing2module = 'EqPeak'
