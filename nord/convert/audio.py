@@ -326,12 +326,25 @@ class ConvExpander(Convert):
     self.params[3] = ratio.params.Amount
     left = self.add_module('LevMult', name='Left')
     right = self.add_module('LevMult', name='Right')
-    # MISSING Gate, Hold, Mon, and Bypass  parameters
+    # MISSING Threshold, Gate, Hold and Mon parameters
 
     self.connect(g2m.inputs.In1, left.inputs.In)
     self.connect(g2m.outputs.Out, envfollow.inputs.In)
     self.connect(envfollow.outputs.Out, ratio.inputs.In)
-    self.connect(ratio.outputs.Out, left.inputs.Mod)
+    gain = ratio.outputs.Out
+    bypass = nmmp.Bypass
+    if getv(bypass) or bypass.knob or bypass.morph or bypass.ctrl:
+      switch = self.add_module('Sw2-1', name='Bypass')
+      switch.params.Sel.labels = ['On', 'Bypass']
+      unity = self.add_module('Constant', name='Bypass gain')
+      setv(unity.params.BipUni, 1)
+      setv(unity.params.Level, 127)
+      self.connect(gain, switch.inputs.In1)
+      self.connect(unity.outputs.Out, switch.inputs.In2)
+      setv(switch.params.Sel, getv(bypass))
+      self.params[8] = switch.params.Sel
+      gain = switch.outputs.Out
+    self.connect(gain, left.inputs.Mod)
     self.connect(left.inputs.Mod, right.inputs.Mod)
 
     self.inputs[:] = left.inputs.In, right.inputs.In, g2m.inputs.In2
