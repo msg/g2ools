@@ -29,11 +29,11 @@ def toascii(s):
     o = ord(c)
     if o < 128:
       return c
-    elif o < 161:
-      return chr(c-64)
-    else:
+    if o == 160:
+      return ' '
+    if 161 <= o <= 255:
       return s161[o-161]
-    return ''
+    return '?'
   return ''.join([ conv(c) for c in s ])
 
 def setv(g2param, val):
