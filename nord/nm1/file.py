@@ -610,12 +610,17 @@ class PchFile(object):
 
   def read(self, filename):
     self.filename = filename
-    data = open(filename).read()
+    # Classic patch notes and labels can contain legacy single-byte text.
+    try:
+      with open(filename, encoding='utf-8') as source:
+        data = source.read()
+    except UnicodeDecodeError:
+      with open(filename, encoding='latin-1') as source:
+        data = source.read()
     v2 = data.find('Nord Modular patch 2.10')
     v3 = data.find('Nord Modular patch 3.0')
     if v2 < 0 and v3 < 0:
       raise NM1Error('%s not valid .pch file' % filename)
-    data = open(filename).read()
     if data.find('\r\r') > -1:
       data = data.replace('\r\r','\n\n')
     data = data.replace('\r','')
