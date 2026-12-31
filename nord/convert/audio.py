@@ -335,10 +335,10 @@ class ConvExpander(Convert):
     bypass = nmmp.Bypass
     if getv(bypass) or bypass.knob or bypass.morph or bypass.ctrl:
       switch = self.add_module('Sw2-1', name='Bypass')
-      unity = self.add_module('ConstSwT', name='Bypass gain')
+      switch.params.Sel.labels = ['On', 'Bypass']
+      unity = self.add_module('Constant', name='Bypass gain')
       setv(unity.params.BipUni, 1)
-      setv(unity.params.Lev, 127)
-      setv(unity.params.On, 1)
+      setv(unity.params.Level, 127)
       self.connect(gain, switch.inputs.In1)
       self.connect(unity.outputs.Out, switch.inputs.In2)
       setv(switch.params.Sel, getv(bypass))
