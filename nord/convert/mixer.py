@@ -235,6 +235,7 @@ class Conv4_1Switch(Convert):
         usemixer = True
     if usemixer:
       self.maing2module = 'Mix4-1C'
+      self.parammap = self.parammap.copy()
       self.parammap[0] = None
     super(Conv4_1Switch, self).__init__(nmarea, g2area, nmmodule, options)
 
